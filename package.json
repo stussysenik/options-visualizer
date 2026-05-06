@@ -4,9 +4,9 @@
   "description": "Options / Derivatives Visualizer - Jane Street Front-End interview preparation project",
   "private": true,
   "scripts": {
-    "dev": "JAVA_HOME=$HOME/.sdkman/candidates/java/21.0.9-tem shadow-cljs watch app",
-    "release": "JAVA_HOME=$HOME/.sdkman/candidates/java/21.0.9-tem shadow-cljs release app",
-    "test": "JAVA_HOME=$HOME/.sdkman/candidates/java/21.0.9-tem shadow-cljs compile test && node target/test.js",
+    "dev": "JAVA_HOME=$HOME/.sdkman/candidates/java/21.0.9-tem PATH=$JAVA_HOME/bin:$PATH shadow-cljs watch app",
+    "release": "JAVA_HOME=$HOME/.sdkman/candidates/java/21.0.9-tem PATH=$JAVA_HOME/bin:$PATH shadow-cljs release app",
+    "test": "JAVA_HOME=$HOME/.sdkman/candidates/java/21.0.9-tem PATH=$JAVA_HOME/bin:$PATH shadow-cljs compile test && node target/test.js",
     "semantic-release": "semantic-release"
   },
   "devDependencies": {

@@ -27,8 +27,8 @@
 ;; Input Panel
 ;; ══════════════════════════════════════════════════════════════
 
-(defui param-field [{:keys [label key value step min]}]
-  (let [input-id (str "param-" (name key))]
+(defui param-field [{:keys [label field-key value step min]}]
+  (let [input-id (str "param-" (name field-key))]
     ($ :div.field
       ($ :label.field-label {:for input-id} label)
       ($ :input.field-input
@@ -37,7 +37,7 @@
          :value     value
          :step      (or step 0.01)
          :min       (or min 0.0001)
-         :on-change #(rf/dispatch [:update-param key (js/parseFloat (.. % -target -value))])}))))
+                   :on-change #(rf/dispatch [:update-param field-key (js/parseFloat (.. % -target -value))])}))))
 
 (defui type-toggle [{:keys [opt-type on-change]}]
   ($ :div.type-toggle
@@ -66,11 +66,11 @@
         opt-type (use-subscribe [:opt-type])]
     ($ :section.input-panel
       ($ :h2.section-title "Parameters")
-      ($ param-field {:label "Stock Price"     :key :stock      :value (:stock params)})
-      ($ param-field {:label "Strike"          :key :strike     :value (:strike params)})
-      ($ param-field {:label "Time (years)"    :key :time       :value (:time params) :step 0.01})
-      ($ param-field {:label "Volatility (%)"  :key :volatility :value (:volatility params)})
-      ($ param-field {:label "Rate (%)"        :key :rate       :value (:rate params) :step 0.001})
+      ($ param-field {:label "Stock Price"     :field-key :stock      :value (:stock params)})
+      ($ param-field {:label "Strike"          :field-key :strike     :value (:strike params)})
+      ($ param-field {:label "Time (years)"    :field-key :time       :value (:time params) :step 0.01})
+      ($ param-field {:label "Volatility (%)"  :field-key :volatility :value (:volatility params)})
+      ($ param-field {:label "Rate (%)"        :field-key :rate       :value (:rate params) :step 0.001})
       ($ :div.field
         ($ :label.field-label "Quantity")
         ($ :input.field-input
@@ -149,8 +149,8 @@
         pnls     (mapv :pnl  points)
         min-s    (apply min spots)
         max-s    (apply max spots)
-        min-p    (apply min -20 (apply min pnls))
-        max-p    (apply max 20  (apply max pnls))
+        min-p    (min -20 (apply min pnls))
+        max-p    (max 20  (apply max pnls))
         x-scale  (fn [s]
                    (+ chart-pad (* (- s min-s) (/ (- chart-width (* 2 chart-pad)) (- max-s min-s)))))
         y-scale  (fn [p]

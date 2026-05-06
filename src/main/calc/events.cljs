@@ -11,17 +11,15 @@
 (rf/reg-event-db
  :update-param
  (fn [db [_ key value]]
-   (let [params (assoc (:params db) key value)]
-     (if (s/validate-params params)
-       (assoc db :params params :error (s/validate-params params))
-       (assoc db :params params :error nil)))))
+   (let [params (assoc (:params db) key value)
+         err    (s/validate-params params)]
+     (assoc db :params params :error err))))
 
 (rf/reg-event-db
  :set-opt-type
  (fn [db [_ opt-type]]
-   (if (s/validate-type opt-type)
-     (assoc db :opt-type opt-type :error (s/validate-type opt-type))
-     (assoc db :opt-type opt-type :error nil))))
+   (let [err (s/validate-type opt-type)]
+     (assoc db :opt-type opt-type :error err))))
 
 (rf/reg-event-db
  :reset-to-defaults
