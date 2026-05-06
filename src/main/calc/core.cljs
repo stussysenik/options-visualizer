@@ -15,6 +15,3 @@
 (defn init []
   (rf/dispatch-sync [:initialize-db])
   (mount-root))
-
-(defn ^:export main []
-  (init))
