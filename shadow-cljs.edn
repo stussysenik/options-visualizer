@@ -1,0 +1,15 @@
+{:source-paths ["src/main" "src/test"]
+ :dependencies [[re-frame "1.4.3"]
+                [metosin/malli "0.16.4"]
+                [com.pitch/uix.core "1.4.9"]
+                [com.pitch/uix.dom "1.4.9"]]
+ :dev-http {8700 "resources/public"}
+ :builds
+ {:app {:target     :browser
+        :output-dir "resources/public/js"
+        :asset-path "/js"
+        :modules    {:main {:entries [calc.core]}}
+        :devtools   {:after-load calc.core/mount-root}}
+  :test {:target    :node-script
+         :output-to "target/test.js"
+         :main      calc.test-runner/-main}}}

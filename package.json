@@ -1,0 +1,22 @@
+{
+  "name": "options-visualizer",
+  "version": "0.0.0-development",
+  "description": "Options / Derivatives Visualizer - Jane Street Front-End interview preparation project",
+  "private": true,
+  "scripts": {
+    "dev": "JAVA_HOME=$HOME/.sdkman/candidates/java/21.0.9-tem shadow-cljs watch app",
+    "release": "JAVA_HOME=$HOME/.sdkman/candidates/java/21.0.9-tem shadow-cljs release app",
+    "test": "JAVA_HOME=$HOME/.sdkman/candidates/java/21.0.9-tem shadow-cljs compile test && node target/test.js",
+    "semantic-release": "semantic-release"
+  },
+  "devDependencies": {
+    "@semantic-release/changelog": "^6.0.3",
+    "@semantic-release/git": "^10.0.1",
+    "@semantic-release/github": "^11.0.6",
+    "conventional-changelog-conventionalcommits": "^9.3.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "semantic-release": "^24.2.9",
+    "shadow-cljs": "^3.4.6"
+  }
+}

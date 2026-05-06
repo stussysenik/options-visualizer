@@ -1,0 +1,15 @@
+node_modules/
+target/
+.shadow-cljs/
+.cpcache/
+*.log
+.clj-kondo/
+.lsp/
+
+# production build output
+resources/public/js/
+
+# IDE
+.idea/
+.vscode/
+*.iml
