@@ -7,9 +7,12 @@
 ;; Shared helpers
 ;; ══════════════════════════════════════════════════════════════
 
+(defn- safe-num [n]
+  (if (js/isFinite n) n 0))
+
 (defn- fmt-num [n & [decimals]]
   (let [d (or decimals 4)]
-    (.toFixed n d)))
+    (.toFixed (safe-num n) d)))
 
 (defn- fmt-currency [n]
   (str "$" (fmt-num n 2)))
@@ -147,35 +150,46 @@
         params   (use-subscribe [:params])
         spots    (mapv :spot points)
         pnls     (mapv :pnl  points)
-        min-s    (apply min spots)
-        max-s    (apply max spots)
-        min-p    (min -20 (apply min pnls))
-        max-p    (max 20  (apply max pnls))
-        x-scale  (fn [s]
-                   (+ chart-pad (* (- s min-s) (/ (- chart-width (* 2 chart-pad)) (- max-s min-s)))))
-        y-scale  (fn [p]
-                   (+ chart-pad (* (- max-p p)   (/ (- chart-height (* 2 chart-pad)) (- max-p min-p)))))
-        zero-y   (y-scale 0)
-        spot-x   (x-scale (:stock params))
-        path-d   (str "M " (x-scale (first spots)) " " (y-scale (first pnls))
-                      (apply str (map (fn [s p] (str " L " (x-scale s) " " (y-scale p)))
-                                      (rest spots) (rest pnls))))]
-    ($ :svg.payoff-chart
-      {:viewBox   (str "0 0 " chart-width " " chart-height)
-       :xmlns     "http://www.w3.org/2000/svg"}
-      ($ :line {:x1 chart-pad :y1 zero-y
-                :x2 (- chart-width chart-pad) :y2 zero-y
-                :stroke "#e0e0e0" :stroke-width "1"})
-      ($ :path {:d path-d :fill "none" :stroke "#4a90d9" :stroke-width "2"})
-      ($ :line {:x1 spot-x :y1 chart-pad :x2 spot-x :y2 (- chart-height chart-pad)
-                :stroke "#b0b0b0" :stroke-width "1" :stroke-dasharray "4,4"})
-      ($ :circle {:cx spot-x :cy (y-scale 0) :r 4 :fill "#4a90d9"})
-      ($ :text {:x (x-scale (:strike params)) :y (- chart-height chart-pad) :dy 20
-                :text-anchor "middle" :class "chart-label"}
-        (str "K=" (fmt-num (:strike params) 0)))
-      ($ :text {:x spot-x :y chart-pad :dy -10
-                :text-anchor "middle" :class "chart-label"}
-        (str "S=" (fmt-num (:stock params) 0))))))
+        valid?   (and (every? js/isFinite spots)
+                      (every? js/isFinite pnls)
+                      (js/isFinite (:stock params))
+                      (js/isFinite (:strike params)))]
+    (if-not valid?
+      ($ :svg.payoff-chart
+        {:viewBox (str "0 0 " chart-width " " chart-height)
+         :xmlns   "http://www.w3.org/2000/svg"}
+        ($ :text {:x (/ chart-width 2) :y (/ chart-height 2)
+                  :text-anchor "middle" :class "chart-label"}
+          "Valid parameters needed for chart"))
+      (let [min-s    (apply min spots)
+            max-s    (apply max spots)
+            min-p    (min -20 (apply min pnls))
+            max-p    (max 20  (apply max pnls))
+            x-scale  (fn [s]
+                       (+ chart-pad (* (- s min-s) (/ (- chart-width (* 2 chart-pad)) (- max-s min-s)))))
+            y-scale  (fn [p]
+                       (+ chart-pad (* (- max-p p)   (/ (- chart-height (* 2 chart-pad)) (- max-p min-p)))))
+            zero-y   (y-scale 0)
+            spot-x   (x-scale (:stock params))
+            path-d   (str "M " (x-scale (first spots)) " " (y-scale (first pnls))
+                          (apply str (map (fn [s p] (str " L " (x-scale s) " " (y-scale p)))
+                                          (rest spots) (rest pnls))))]
+        ($ :svg.payoff-chart
+          {:viewBox (str "0 0 " chart-width " " chart-height)
+           :xmlns   "http://www.w3.org/2000/svg"}
+          ($ :line {:x1 chart-pad :y1 zero-y
+                    :x2 (- chart-width chart-pad) :y2 zero-y
+                    :stroke "#e0e0e0" :stroke-width "1"})
+          ($ :path {:d path-d :fill "none" :stroke "#4a90d9" :stroke-width "2"})
+          ($ :line {:x1 spot-x :y1 chart-pad :x2 spot-x :y2 (- chart-height chart-pad)
+                    :stroke "#b0b0b0" :stroke-width "1" :stroke-dasharray "4,4"})
+          ($ :circle {:cx spot-x :cy (y-scale 0) :r 4 :fill "#4a90d9"})
+          ($ :text {:x (x-scale (:strike params)) :y (- chart-height chart-pad) :dy 20
+                    :text-anchor "middle" :class "chart-label"}
+            (str "K=" (fmt-num (:strike params) 0)))
+          ($ :text {:x spot-x :y chart-pad :dy -10
+                    :text-anchor "middle" :class "chart-label"}
+            (str "S=" (fmt-num (:stock params) 0))))))))
 
 ;; ══════════════════════════════════════════════════════════════
 ;; Error Banner

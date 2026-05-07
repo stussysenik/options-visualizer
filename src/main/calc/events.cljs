@@ -11,9 +11,11 @@
 (rf/reg-event-db
  :update-param
  (fn [db [_ key value]]
-   (let [params (assoc (:params db) key value)
-         err    (s/validate-params params)]
-     (assoc db :params params :error err))))
+   (if (js/isNaN value)
+     db
+     (let [params (assoc (:params db) key value)
+           err    (s/validate-params params)]
+       (assoc db :params params :error err)))))
 
 (rf/reg-event-db
  :set-opt-type

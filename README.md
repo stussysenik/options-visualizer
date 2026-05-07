@@ -2,6 +2,16 @@
 
 A **ClojureScript single-page application** for visualizing European option pricing and Greeks using the Black-Scholes model. Built as preparation for a Jane Street front-end engineering interview.
 
+![Options Visualizer Screenshot](screenshot.png)
+
+---
+
+## Purpose
+
+This application answers a specific question: **given an option contract's parameters, what is its theoretical price, how sensitive is it to market movements, and what does the profit/loss curve look like?**
+
+It serves as both a practical tool for understanding options math and a demonstration of functional UI architecture in ClojureScript — where pure computation, validated state, and reactive rendering compose cleanly without the incidental complexity common in JavaScript SPAs.
+
 ---
 
 ## Why This Repo Exists

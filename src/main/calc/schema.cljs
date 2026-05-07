@@ -1,21 +1,16 @@
 (ns calc.schema
   (:require [malli.core :as m]))
 
-(defn pos-double?
-  "Returns a malli schema for a positive double."
-  []
-  [:double {:min 0.0 :exclusive true}])
-
 (def OptionParams
   "Schema for option input parameters."
   [:map {:closed true}
-   [:stock      pos-double?]
-   [:strike     pos-double?]
-   [:time       pos-double?]
-   [:volatility pos-double?]
-   [:rate       [:double {:min 0.0}]]
+   [:stock      [:and :double [:> 0.0]]]
+   [:strike     [:and :double [:> 0.0]]]
+   [:time       [:and :double [:> 0.0]]]
+   [:volatility [:and :double [:>= 0.0]]]
+   [:rate       [:and :double [:>= 0.0]]]
    [:dir        [:enum :buy :sell]]
-   [:quantity   pos-double?]])
+   [:quantity   [:and :double [:> 0.0]]]])
 
 (def OptionType
   "Schema for call/put toggle."
@@ -47,7 +42,7 @@
   "Validate params against OptionParams schema. Returns nil or error string."
   [params]
   (when-not (m/validate OptionParams params)
-    (m/explain OptionParams params)))
+    "Invalid parameters — all numeric fields must be positive, volatility and rate non-negative."))
 
 (defn validate-type
   "Validate option type."
